@@ -354,7 +354,7 @@ function setEra(i){era=i;const e=ERAS[i];heroFor(i<ERAS.length-1);
  $('#cast1').replaceChildren(card(e.boss));
  $('#cast').replaceChildren(...e.thieves.concat(e.mid).map(card));
  [...$('#eps').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i))}
-ERAS.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.textContent=e.label;b.onclick=()=>setEra(i);$('#eps').appendChild(b)});
+ERAS.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.textContent=e.label;b.onclick=()=>{setEra(i);sync()};$('#eps').appendChild(b)});
 setEra(era);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)location.hash=t.dataset.go});
 $('#back').onclick=()=>{location.hash='';try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}route()};
@@ -392,8 +392,8 @@ $('#bk').onclick=()=>{if(bs===0)setBook(1)};
 $('#bnext').onclick=()=>setBook(bs+1);$('#bprev').onclick=()=>setBook(bs-1);$('#bback').onclick=()=>{history.length>1?history.back():location.hash='usonoir'};
 document.addEventListener('keydown',e=>{if($('#book').classList.contains('on')){if(e.key==='ArrowRight')setBook(bs+1);if(e.key==='ArrowLeft')setBook(bs-1)}});
 // music
-const TRK={inori:'media/inori.mp3',home:'media/home.mp3',arcana:'media/arcana.mp3',usonoir:'media/usonoir.mp3',decchi:'media/decchi.mp3',hannin:'media/hannin.mp3'};
-const trackFor=k=>{if(k==='prophecy')return 'inori';if(!D[k])return 'home';if(k==='arcana')return 'arcana';if(k==='usonoir')return TRK.usonoir?'usonoir':'home';if(k==='decchi')return 'decchi';return 'hannin'};
+const TRK={inori:'media/inori.mp3',home:'media/home.mp3',home32:'media/home32.mp3',arcana:'media/arcana.mp3',usonoir:'media/usonoir.mp3',decchi:'media/decchi.mp3',hannin:'media/hannin.mp3'};
+const trackFor=k=>{if(k==='prophecy')return 'inori';if(!D[k])return heroOld?'home':'home32';if(k==='arcana')return 'arcana';if(k==='usonoir')return TRK.usonoir?'usonoir':'home';if(k==='decchi')return 'decchi';return 'hannin'};
 const au=new Audio();au.loop=true;let on=false,ct=null,vol=.6,fh,started=false;
 function fade(to,ms,cb){clearInterval(fh);const f=au.volume,s=performance.now();fh=setInterval(()=>{const p=Math.min(1,(performance.now()-s)/ms);au.volume=f+(to-f)*p;if(p>=1){clearInterval(fh);if(cb)cb()}},40)}
 function btn(){$('#mc').classList.toggle('off',!on);$('#mus').setAttribute('aria-pressed',on)}
