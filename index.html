@@ -270,11 +270,8 @@ h1.dk{margin:0;font:clamp(34px,6vw,54px)/1.15 var(--sm);color:var(--gold2)}
     </div>
     <div class="divd" aria-hidden="true">◇ ✦ ◇</div>
     <div class="eps" id="eps" role="group" aria-label="회차별 멤버 구성"></div>
-    <h3 class="grp">단장</h3>
     <div class="boss"><div class="cast1" id="cast1"></div></div>
-    <h3 class="grp">괴도</h3>
     <div class="cast" id="cast"></div>
-    <div id="midBox" hidden><h3 class="grp">중간관리직</h3><div class="cast" id="mid"></div></div>
   </section>
 
   <section id="detail" class="view">
@@ -341,7 +338,7 @@ const ERAS=[
 /* 아직 상세 페이지가 없는 멤버. D에 같은 이름(arcana 등)으로 정보를 넣으면 자동으로 눌러집니다 */
 const EXTRA={arcana:{ko:'모리아 루루카',sub:'큐어 아르카나 섀도',acc:'#a98be0'}};
 function card(k){const d=D[k],x=d||EXTRA[k],b=document.createElement(d?'button':'div');b.className='cm';if(d)b.dataset.go=k;b.style.setProperty('--acc',x.acct||x.acc);
-b.innerHTML='<span class="ring">'+(d?'<img src="'+d.img+'" alt="'+d.ko+'">':'<span class="noimg" aria-hidden="true">？</span>')+'</span><span class="cn">'+x.ko.replace('큐어 ','큐어<br>')+(x.sub?'<small>'+x.sub+'</small>':'')+'</span>';return b}
+b.innerHTML='<span class="ring">'+(d?'<img src="'+(k==='usonoir'&&era>0?d.fairy.img:d.img)+'" alt="'+d.ko+'">':'<span class="noimg" aria-hidden="true">？</span>')+'</span><span class="cn">'+x.ko.replace('큐어 ','큐어<br>')+(x.sub?'<small>'+x.sub+'</small>':'')+'</span>';return b}
 let era=ERAS.length-1;
 /* 1~31화 상단 이미지와 영상 (GitHub의 media 폴더) */
 const HERO_OLD={img:'media/hero_arcana.webp',clip:'media/intro_arcana.mp4'};
@@ -355,8 +352,7 @@ function heroFor(old){if(old===heroOld)return;heroOld=old;const run=++heroRun,im
  v.play().then(()=>{if(run===heroRun)v.classList.add('on')}).catch(end)}
 function setEra(i){era=i;const e=ERAS[i];heroFor(i<ERAS.length-1);
  $('#cast1').replaceChildren(card(e.boss));
- $('#cast').replaceChildren(...e.thieves.map(card));
- $('#mid').replaceChildren(...e.mid.map(card));$('#midBox').hidden=!e.mid.length;
+ $('#cast').replaceChildren(...e.thieves.concat(e.mid).map(card));
  [...$('#eps').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i))}
 ERAS.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.textContent=e.label;b.onclick=()=>setEra(i);$('#eps').appendChild(b)});
 setEra(era);
@@ -632,14 +628,12 @@ document.addEventListener('click',e=>{
 })();
 </script>
 <style>
-/* 회차 선택과 멤버 구역 */
+/* 회차 선택과 멤버 배치 */
+@media (max-width:760px){#cast{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%}}
 .eps{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 16px 0}
 .eps button{min-width:96px;padding:5px 16px;border:1px solid #e0b45a88;border-radius:20px;background:#12081fcc;color:var(--gold2);font:16px var(--sm)}
 .eps button[aria-pressed=true]{background:var(--gold);color:#12081f;border-color:var(--gold)}
-.grp{margin:24px 0 0;text-align:center;font:400 20px var(--sm);letter-spacing:.4em;text-indent:.4em;color:var(--gold)}
 .boss{margin-bottom:0}
-#mid{display:flex;justify-content:center;width:auto}
-#mid .cm{width:90px;flex:none}
 @media (max-width:420px){.eps{gap:6px;flex-wrap:nowrap}.eps button{min-width:0;padding:4px 10px;font-size:14px;white-space:nowrap}}
 .cast1,.cast{padding-top:22px}
 div.cm{cursor:default}div.cm:hover .ring{transform:none;box-shadow:none}
