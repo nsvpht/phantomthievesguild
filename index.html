@@ -338,7 +338,7 @@ const ERAS=[
  {label:'32화~',boss:'usonoir',thieves:['nijee','ageseine','goemon','decchi'],mid:[]}
 ];
 function card(k){const d=D[k],b=document.createElement('button');b.className='cm';b.dataset.go=k;b.style.setProperty('--acc',d.acct||d.acc);
-b.innerHTML='<span class="ring"><img src="'+(k==='usonoir'&&era>0?d.fairy.img:d.img)+'" alt="'+d.ko+'"></span><span class="cn">'+d.ko.replace('큐어 ','큐어<br>')+'</span>';return b}
+b.innerHTML='<span class="ring"><img src="'+(k==='usonoir'&&era>0?d.fairy.img:d.img)+'" alt="'+d.ko+'"></span><span class="cn">'+(k==='arcana'?'모리아 루루카<small>큐어 아르카나 섀도</small>':d.ko.replace('큐어 ','큐어<br>'))+'</span>';return b}
 let era=ERAS.length-1;
 /* 1~31화 상단 이미지와 영상 (GitHub의 media 폴더) */
 const HERO_OLD={img:'media/hero_arcana.webp',clip:'media/intro_arcana.mp4'};
@@ -416,17 +416,12 @@ function playIntro(delay){if(introDone)return;introDone=true;
   v.muted=true;v.onended=fin;v.onerror=fin;v.src=INTRO;
   v.play().then(()=>v.classList.add('on')).catch(fin)},delay||0)}
 // usonoir: armor (default) / fairy (manual toggle inside profile)
-function xfade(img,src){if(!img||!img.offsetWidth){if(img)img.src=src;return}
- const c=img.cloneNode();c.removeAttribute('id');c.src=src;
- c.style.cssText='position:absolute;left:'+img.offsetLeft+'px;top:'+img.offsetTop+'px;width:'+img.offsetWidth+'px;height:'+img.offsetHeight+'px;opacity:0;transition:opacity 1.8s ease;pointer-events:none';
- img.parentElement.appendChild(c);
- const go=()=>{c.getBoundingClientRect();c.style.opacity=1;setTimeout(()=>{img.src=src;c.remove()},1900)};
- c.complete?go():c.onload=go}
+function xfade(img,src){if(img)img.src=src}
 const nmOf=k=>frm(k).ko||D[k].ko,enOf=k=>frm(k).en||D[k].en;
 function swapForm(k){const f=frm(k);
   xfade($('#dImg'),f.img);
-  document.querySelectorAll('#tr .sd img').forEach((im,n)=>{if(!f.v[n])return;im.style.transition='opacity .9s ease';im.style.opacity=0;
-   setTimeout(()=>{document.body.toggleAttribute('data-fairy',fairy);im.onload=()=>{im.style.opacity=1};im.src=f.v[n]},950)});
+  document.body.toggleAttribute('data-fairy',fairy);
+ document.querySelectorAll('#tr .sd img').forEach((im,n)=>{if(f.v[n])im.src=f.v[n]});
   const nm=nmOf(k);$('#dKo').textContent=nm;$('#dEn').textContent=enOf(k);$('#dImg').alt=nm;const bn=document.querySelector('.bill-n');if(bn)bn.textContent=nm}
 function sparkle(host){for(let i=0;i<18;i++){const e=document.createElement('i'),a=Math.random()*6.28,r=50+Math.random()*130;e.className='sp';e.textContent=i%2?'✦':'◇';e.style.cssText='--x:'+Math.cos(a)*r+'px;--y:'+Math.sin(a)*r+'px;font-size:'+(10+Math.random()*16)+'px';host.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 let fairyBusy=false,fk='';
@@ -437,10 +432,9 @@ function medals(k){const s=k!=='usonoir',d=D[k];if(!d.fairy)return;
   const a=s?'괴도의 모습':'갑옷의 모습',b=s?'요정의 모습 (미공개)':'요정의 모습';
   [['#armorBtn',a],['#fairyBtn',b]].forEach(([q,t])=>{$(q).title=t;$(q).setAttribute('aria-label',t)})}
 function fairyUI(){$('#fairyBtn').setAttribute('aria-pressed',fairy);$('#armorBtn').setAttribute('aria-pressed',!fairy)}
-$('#uforms').onclick=e=>{const b=e.target.closest('button');if(!b||fairyBusy||(b.id==='fairyBtn')===fairy)return;const k=location.hash.slice(1);if(!D[k]||!D[k].fairy)return;fairyBusy=true;fairy=!fairy;fairyUI();
-  if(k==='usonoir'){swapForm(k);setTimeout(()=>{fairyBusy=false},1900);return}
-  const t=$('#tr');t.style.transition='opacity .4s';t.style.opacity=0;xfade($('#dImg'),frm(k).img);
-  setTimeout(()=>{if(location.hash==='#'+k){document.body.toggleAttribute('data-fairy',fairy);views(k)}t.style.opacity=1;setTimeout(()=>{t.style.transition='';fairyBusy=false},450)},420)};
+$('#uforms').onclick=e=>{const b=e.target.closest('button');if(!b||(b.id==='fairyBtn')===fairy)return;const k=location.hash.slice(1);if(!D[k]||!D[k].fairy)return;fairy=!fairy;fairyUI();
+  if(k==='usonoir'){swapForm(k);return}
+  xfade($('#dImg'),frm(k).img);document.body.toggleAttribute('data-fairy',fairy);views(k)};
 // guideline letter
 const R=(n,f,off=0)=>Array.from({length:n},(_,i)=>f(i*360/n+off)).join('');
 const p=(d,a,x='')=>`<path d="${d}" transform="rotate(${a} 32 32)"${x}/>`;
@@ -465,13 +459,11 @@ function letter(d){const b=d.gl.map(t=>/^\[.{1,12}\]$/.test(t)?'<h4 class="lt-s"
 let formBusy=false;
 function formUI(){document.querySelectorAll('#forms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===form))}
 function views(k){const f=frm(k),v=f.v||[];$('#arch').dataset.form=k==='arcana'?form:'';$('#tr').innerHTML=['앞','옆','뒤'].slice(0,f.one?1:3).map((t,i)=>'<div class="sd">'+(v[i]?'<img src="'+v[i]+'" alt="'+nmOf(k)+' '+t+'면">':'')+'</div>').join('');$('#next').hidden=!!f.one;slide(0)}
-$('#forms').onclick=e=>{const b=e.target.closest('button');if(!b||formBusy||b.dataset.f===form||location.hash!=='#arcana')return;formBusy=true;form=b.dataset.f;formUI();sync();
-  const t=$('#tr');t.style.transition='opacity .4s';t.style.opacity=0;xfade($('#dImg'),frm('arcana').img);
-  setTimeout(()=>{views('arcana');const nm=nmOf('arcana');$('#dKo').textContent=nm;$('#dEn').textContent=enOf('arcana');$('#dImg').alt=nm;const bn=document.querySelector('.bill-n');if(bn)bn.textContent=nm;
-   t.style.opacity=1;setTimeout(()=>{t.style.transition='';formBusy=false},450)},420)};
+$('#forms').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.f===form||location.hash!=='#arcana')return;form=b.dataset.f;formUI();sync();
+  xfade($('#dImg'),frm('arcana').img);views('arcana');const nm=nmOf('arcana');$('#dKo').textContent=nm;$('#dEn').textContent=enOf('arcana');$('#dImg').alt=nm;const bn=document.querySelector('.bill-n');if(bn)bn.textContent=nm};
 // routing
 function route(keep){const pv=document.querySelector('#sVid video');if(pv&&!pv.paused){pv.onpause=pv.onended=null;pv.pause()}sync();
- const k=location.hash.slice(1),d=D[k],pr=k==='prophecy';if(k!=='arcana')form='';if(k!==fk){fairy=false;fk=k}
+ const k=location.hash.slice(1),d=D[k],pr=k==='prophecy';if(k!=='arcana')form='';if(k!==fk){fairy=k==='usonoir'&&era>0;fk=k}
  $('#book').classList.toggle('on',pr);
  $('#home').classList.toggle('on',!d&&!pr);$('#detail').classList.toggle('on',!!d);
  document.body.classList.toggle('w',k==='decchi');document.body.classList.toggle('as',k==='arcana');
@@ -670,6 +662,10 @@ document.addEventListener('click',e=>{
 .archw #arch[data-k="ageseine"] .sd:nth-child(1) img{translate:-4.8% 0}
 .archw #arch[data-k="ageseine"] .sd:nth-child(2) img{translate:-4.5% 0}
 .archw #arch[data-k="ageseine"] .sd:nth-child(3) img{translate:-5% 0}
+</style>
+<style>
+.tr,.tr .sd,.tr img{transition:none!important}
+.cn small{display:block;font-size:.76em;color:var(--mute)}
 </style>
 </body>
 </html>
